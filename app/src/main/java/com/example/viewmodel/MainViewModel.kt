@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.File
 
+enum class ThemeMode { AUTO, LIGHT, DARK }
+
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val hardwareCheck = HardwareCheck(application)
     private val downloader = ModelDownloader(application)
@@ -34,6 +36,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val billingManager = BillingManager(application)
 
     val isProUser: StateFlow<Boolean> = billingManager.isPro
+
+    private val _themeMode = MutableStateFlow(ThemeMode.AUTO)
+    val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
     val messages: StateFlow<List<ChatMessage>> = chatRepository.allMessages.stateIn(
         scope = viewModelScope,
@@ -61,16 +66,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setThemeMode(mode: ThemeMode) {
+        _themeMode.value = mode
+    }
+
     fun launchPurchaseFlow(activity: Activity) {
         billingManager.launchBillingFlow(activity)
     }
 
     fun startDownload(model: GenAiModel) {
-        if (model.isProRequired && !isProUser.value) {
-            _currentDownloadState.value = DownloadState.Error("Pro subscription required")
-            return
-        }
-
         val downloadFlow = modelRepository.downloadModel(model)
         if (downloadFlow == null) {
             _currentDownloadState.value = DownloadState.Error("Hardware constraint failed. Not enough RAM or Storage.")

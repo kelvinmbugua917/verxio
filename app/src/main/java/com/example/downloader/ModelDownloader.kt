@@ -23,7 +23,10 @@ class ModelDownloader(private val context: Context) {
 
     fun downloadModel(url: String, fileName: String): Flow<DownloadState> = flow {
         try {
-            val request = Request.Builder().url(url).build()
+            val request = Request.Builder()
+                .url(url)
+                .header("User-Agent", "Mozilla/5.0 (Android; Mobile) Verxio/1.0")
+                .build()
             val response = client.newCall(request).execute()
 
             if (!response.isSuccessful) {
