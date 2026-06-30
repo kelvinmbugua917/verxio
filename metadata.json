@@ -1,0 +1,6 @@
+{
+  "name": "Local LLM",
+  "description": "An on-device AI app running GGUF models locally.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
